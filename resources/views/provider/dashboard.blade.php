@@ -2,6 +2,136 @@
 
 @section('title', 'Dashboard Penyedia - PenyediaKu')
 
+@push('styles')
+<style>
+    .provider-stat-card {
+        min-height: 132px;
+    }
+
+    .provider-stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 48px;
+    }
+
+    .provider-stat-caption {
+        min-height: 20px;
+    }
+
+    @media (max-width: 575.98px) {
+        .provider-stat-card {
+            min-height: auto;
+        }
+    }
+
+    .provider-delivery-form {
+        min-width: 260px;
+        max-width: 320px;
+        margin-left: auto;
+        padding: 12px;
+        border: 1px solid rgba(30, 41, 59, 0.08);
+        border-radius: 18px;
+        background: #F8FAFC;
+    }
+
+    .provider-delivery-form .form-control,
+    .provider-delivery-form .input-group-text {
+        border-color: rgba(30, 41, 59, 0.1);
+        font-size: 0.85rem;
+    }
+
+    .provider-delivery-form .form-control {
+        border-radius: 12px;
+        font-weight: 500;
+    }
+
+    .provider-delivery-form .input-group .form-control {
+        border-radius: 12px 0 0 12px;
+    }
+
+    .provider-delivery-form .input-group-text {
+        border-radius: 0 12px 12px 0;
+        background: #fff;
+        color: #64748B;
+        font-weight: 700;
+    }
+
+    .provider-delivery-form .btn-accent {
+        width: 100%;
+        border-radius: 14px;
+        padding: 9px 16px;
+    }
+
+    .provider-action-panel {
+        min-width: 240px;
+        max-width: 310px;
+        margin-left: auto;
+        padding: 12px;
+        border: 1px solid rgba(30, 41, 59, 0.08);
+        border-radius: 18px;
+        background: #F8FAFC;
+    }
+
+    .provider-payment-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: #ECFDF5;
+        color: #059669;
+        font-size: 0.78rem;
+        font-weight: 800;
+        border: 1px solid rgba(5, 150, 105, 0.14);
+    }
+
+    .provider-note {
+        margin-top: 10px;
+        padding: 10px 12px;
+        border-radius: 14px;
+        background: #fff;
+        border: 1px solid rgba(30, 41, 59, 0.07);
+        color: #475569;
+        text-align: left;
+    }
+
+    .provider-note-label {
+        display: block;
+        margin-bottom: 3px;
+        color: #94A3B8;
+        font-size: 0.72rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+    }
+
+    .provider-action-panel .btn {
+        width: 100%;
+        border-radius: 14px;
+        padding: 8px 14px;
+        font-weight: 800;
+    }
+
+    .provider-proof-link {
+        border-radius: 999px;
+        padding: 8px 16px;
+        font-weight: 800;
+    }
+
+    .provider-payment-status {
+        min-width: 240px;
+        max-width: 310px;
+        margin-left: auto;
+        margin-bottom: 8px;
+        text-align: right;
+    }
+</style>
+@endpush
+
 @section('content')
 <div class="container py-5">
     <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
@@ -14,7 +144,7 @@
         </a>
     </div>
 
-    <div class="row g-3 mb-4">
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-5 g-3 mb-4">
         @foreach([
             ['Total Barang', $stats['total'], 'box-seam', '#3D52F5'],
             ['Menunggu Review', $stats['pending'], 'clock', '#F59E0B'],
@@ -23,18 +153,16 @@
             ['Sudah Dibayar', $stats['paid_units'], 'credit-card', '#0EA5E9', $stats['paid_orders'] . ' transaksi'],
         ] as $card)
         @php [$label, $value, $icon, $color, $caption] = array_pad($card, 5, null); @endphp
-        <div class="col-sm-6 col-lg-3">
-            <div class="card p-4 border-0">
+        <div class="col">
+            <div class="card provider-stat-card h-100 p-3 p-xxl-4 border-0">
                 <div class="d-flex align-items-center gap-3">
-                    <div style="width:48px;height:48px;border-radius:14px;background:{{ $color }}14;display:flex;align-items:center;justify-content:center">
+                    <div class="provider-stat-icon" style="background:{{ $color }}14;">
                         <i class="bi bi-{{ $icon }}" style="color:{{ $color }};font-size:1.25rem"></i>
                     </div>
-                    <div>
+                    <div class="min-w-0">
                         <div class="text-muted small fw-semibold">{{ $label }}</div>
                         <div class="fs-4 fw-bold">{{ $value }}</div>
-                        @if($caption)
-                            <small class="text-muted">{{ $caption }}</small>
-                        @endif
+                        <small class="provider-stat-caption text-muted d-block">{{ $caption ?? '' }}</small>
                     </div>
                 </div>
             </div>
@@ -118,32 +246,54 @@
                                     </form>
                                 </div>
                             @elseif($rental->delivery_status === 'ready_to_ship')
-                                <form method="POST" action="{{ route('provider.rentals.delivery', $rental->id) }}" class="d-flex flex-column gap-2">
+                                <form method="POST" action="{{ route('provider.rentals.delivery', $rental->id) }}" class="provider-delivery-form">
                                     @csrf
-                                    <div class="input-group input-group-sm">
-                                        <input type="number" name="delivery_estimate_days" class="form-control" min="1" max="30" placeholder="Estimasi hari" required>
+                                    <label class="small fw-bold text-muted mb-1 d-block">Estimasi Pengiriman</label>
+                                    <div class="input-group input-group-sm mb-2">
+                                        <input type="number" name="delivery_estimate_days" class="form-control" min="1" max="30" placeholder="Contoh: 2" required>
                                         <span class="input-group-text">hari</span>
                                     </div>
-                                    <input type="text" name="delivery_notes" class="form-control form-control-sm" placeholder="Catatan pengiriman">
-                                    <button class="btn btn-sm btn-accent">Set Pengiriman</button>
+                                    <input type="text" name="delivery_notes" class="form-control form-control-sm mb-2" placeholder="Catatan pengiriman">
+                                    <button class="btn btn-sm btn-accent">
+                                        <i class="bi bi-truck me-1"></i> Set Pengiriman
+                                    </button>
                                 </form>
                             @else
-                                <div class="text-end small text-muted mb-2">{{ $rental->payment ? ucfirst($rental->payment->status) : ucfirst($rental->status) }}</div>
-                                @if($rental->return_proof_image)
-                                    <a href="{{ asset('storage/' . $rental->return_proof_image) }}" target="_blank" class="btn btn-sm btn-outline-primary">
-                                        <i class="bi bi-image me-1"></i> Bukti Kembali
-                                    </a>
-                                    @if($rental->return_notes)
-                                        <div class="small text-muted mt-2 text-end">{{ $rental->return_notes }}</div>
+                                <div class="provider-payment-status">
+                                    @if($rental->payment && $rental->payment->status === 'verified')
+                                        <span class="provider-payment-badge">
+                                            <i class="bi bi-patch-check-fill"></i> Pembayaran Terverifikasi
+                                        </span>
+                                    @else
+                                        <span class="small text-muted fw-semibold">
+                                            {{ $rental->payment ? ucfirst($rental->payment->status) : ucfirst($rental->status) }}
+                                        </span>
                                     @endif
-                                @endif
-                                @if($rental->status === 'active' && !$rental->provider_return_confirmed_at)
-                                    <form method="POST" action="{{ route('provider.rentals.confirm-return', $rental->id) }}" class="d-flex flex-column gap-2">
-                                        @csrf
-                                        <input type="text" name="return_notes" class="form-control form-control-sm" placeholder="Catatan pengembalian">
-                                        <button class="btn btn-sm btn-outline-success">Info Admin Barang Kembali</button>
-                                    </form>
-                                @endif
+                                </div>
+
+                                <div class="provider-action-panel">
+                                    @if($rental->return_proof_image)
+                                        <a href="{{ asset('storage/' . $rental->return_proof_image) }}" target="_blank" class="btn btn-sm btn-outline-primary provider-proof-link">
+                                            <i class="bi bi-image me-1"></i> Lihat Bukti Pengembalian
+                                        </a>
+                                        @if($rental->return_notes)
+                                            <div class="provider-note small">
+                                                <span class="provider-note-label">Catatan User</span>
+                                                {{ $rental->return_notes }}
+                                            </div>
+                                        @endif
+                                    @endif
+
+                                    @if($rental->status === 'active' && !$rental->provider_return_confirmed_at)
+                                        <form method="POST" action="{{ route('provider.rentals.confirm-return', $rental->id) }}" class="d-flex flex-column gap-2 mt-2">
+                                            @csrf
+                                            <input type="text" name="return_notes" class="form-control form-control-sm" placeholder="Catatan untuk admin">
+                                            <button class="btn btn-sm btn-outline-success">
+                                                <i class="bi bi-check2-circle me-1"></i> Konfirmasi Barang Kembali
+                                            </button>
+                                        </form>
+                                    @endif
+                                </div>
                             @endif
                         </td>
                     </tr>
